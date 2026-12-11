@@ -84,6 +84,7 @@ def main():
             extra = {"caption": c["caption"]}
         else:
             extra = {}
+        extra["color"] = "#%02x%02x%02x" % im.resize((1, 1), Image.LANCZOS).getpixel((0, 0))   # placeholder colour
         manifest[c["id"]] = {**extra, "base": c["base"], "widths": widths, "w": big, "h": round(im.height * big / im.width),
                              "alt": c["alt"], "cat": c.get("cat"), "author": c["author"], "license": c["license"],
                              "licurl": c.get("licurl", ""), "source": c.get("source", ""), "title": c.get("title", ""),

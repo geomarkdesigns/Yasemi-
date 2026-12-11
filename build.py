@@ -71,7 +71,7 @@ ICON = {
 }
 
 # ------------------------------------------------------------ photos
-def pic(pid, cls="", color="c-stone", sizes="100vw", eager=False, extra="", cap=None, full=False, alt_in_caption=False):
+def pic(pid, cls="", color="c-stone", sizes="100vw", eager=False, extra="", cap=None, full=False, alt_in_caption=False, tint=False):
     p = PHOTOS.get(pid)
     ph = f'<div class="ph">{jasmine(fill=False)}</div>'
     if not p:
@@ -84,7 +84,9 @@ def pic(pid, cls="", color="c-stone", sizes="100vw", eager=False, extra="", cap=
     mid = p["widths"][min(1, len(p["widths"]) - 1)]
     load = ('loading="eager" fetchpriority="high"' if eager == "high" or (eager is True and pid == "hero") else 'loading="eager"') if eager else 'loading="lazy"'
     caption = f'<figcaption>{cap}</figcaption>' if cap else ""
-    fd = (f' data-full="/images/{p["base"]}-{p["widths"][-1]}.webp" data-alt="{esc(p["alt"][LANG])}"') if full else ""
+    fd = (f' data-full="/images/{p["base"]}-{p["widths"][-1]}.webp" data-alt="{esc(p["alt"][LANG])}" data-credit="{credit(pid)}"') if full else ""
+    if tint and p.get("color"):
+        fd += f' style="background-color:{p["color"]}"'          # flat colour of the photo while it loads
     return (f'<figure class="frame {color} {cls}"{extra}{fd}>{ph}<picture>'
             f'<source type="image/webp" srcset="{webp}" sizes="{sizes}">'
             f'<img src="/images/{p["base"]}-{mid}.jpg" srcset="{jpg}" sizes="{sizes}" alt="{alt}" '
@@ -649,10 +651,9 @@ def photos():
     items, objs = "", []
     for n, k in enumerate(ids):
         p = PHOTOS[k]
-        cap = f'{esc(p["alt"][LANG])}<small>{credit(k)}</small>'
         items += (f'<li class="g-item" data-cat="{p["cat"]}" data-origin="{p.get("origin", "licensed")}">'
                   f'<button type="button" class="g-open"><span class="sr-only">{T("Open photo", "Άνοιγμα φωτογραφίας")}: </span>'
-                  f'{pic(k, "", "c-stone", "(max-width: 760px) 46vw, (max-width: 1100px) 30vw, 380px", eager=("high" if n == 0 else n < 3), cap=cap, full=True, alt_in_caption=True)}</button></li>')
+                  f'{pic(k, "g-tile", "c-stone", "(max-width: 760px) 46vw, (max-width: 1100px) 30vw, 380px", eager=("high" if n < 2 else n < 6), full=True, tint=True)}</button></li>')
         if p.get("origin") == "yiasemi":
             objs.append({"@type": "ImageObject", "contentUrl": img_abs(k), "name": p["alt"][LANG], "width": p["w"], "height": p["h"],
                          "creator": {"@id": f"{BASE}/#cafe"}, "creditText": "Yiasemi", "copyrightNotice": "© Yiasemi"})

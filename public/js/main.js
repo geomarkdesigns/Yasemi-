@@ -211,7 +211,8 @@
       img.onload = () => stage.classList.remove("loading");
       img.onerror = () => { stage.classList.remove("loading"); cap.textContent = L("This photo could not be loaded.", "Η φωτογραφία δεν φορτώθηκε."); };
       img.src = src || thumb.currentSrc || thumb.src; img.alt = fig.dataset.alt || thumb.alt;
-      cap.innerHTML = fig.querySelector("figcaption")?.innerHTML || "";
+      cap.textContent = fig.dataset.alt || thumb.alt || "";
+      if (fig.dataset.credit) { const sm = document.createElement("small"); sm.textContent = fig.dataset.credit; cap.appendChild(sm); }
       cnt.textContent = `${idx + 1} / ${list.length}`;
       [idx + 1, idx - 1].forEach((j) => { const f = list[(j + list.length) % list.length].querySelector(".frame"); if (f.dataset.full) { const p = new Image(); p.src = f.dataset.full; } });
     }

@@ -281,3 +281,19 @@ test.describe("quality", () => {
     await ctx.close();
   });
 });
+
+test.describe("gallery tiles", () => {
+  test("no text on top of the photos; colour placeholder; credit shown in the viewer", async ({ page }) => {
+    await page.goto("/photos");
+    await expect(page.locator(".gallery figcaption")).toHaveCount(0);
+    await page.locator(".g-open").first().hover();
+    const textOverPhotos = await page.evaluate(() => [...document.querySelectorAll(".g-open .frame")].filter((f) => f.innerText.trim().length > 0).length);
+    expect(textOverPhotos).toBe(0);
+    const tinted = await page.locator(".g-tile[style*='background-color']").count();
+    expect(tinted).toBe(await page.locator(".g-tile").count());
+    expect(await page.locator('.gallery img[loading="eager"]').count()).toBeGreaterThanOrEqual(6);
+    await page.locator(".g-open").first().click();
+    await expect(page.locator(".lb-cap")).toContainText(/Mnisikleous|Μνησικλέους/);
+    await expect(page.locator(".lb-cap small")).toContainText(/CC BY/);
+  });
+});

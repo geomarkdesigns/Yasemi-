@@ -105,6 +105,10 @@ async function notFound() {
 }
 const pass = () => new Response(null, { headers: { "x-middleware-next": "1" } });   // continue to the site
 
+// Images and fonts skip the middleware entirely: they are openly licensed and already public in the
+// repository, and skipping the edge function makes every photo load faster.
+export const config = { matcher: ["/((?!images/|fonts/).*)"] };
+
 export default async function middleware(request) {
   const url = new URL(request.url);
   if (GATE === "off") return isKnown(url.pathname) ? pass() : notFound();
